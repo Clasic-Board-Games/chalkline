@@ -1,0 +1,19 @@
+{
+  "name": "Chalkline",
+  "short_name": "Chalkline",
+  "description": "Two against two eight-ball pool. The table goes on the TV and your phone is the cue.",
+  "start_url": "./#lobby",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#2b1419",
+  "theme_color": "#2b1419",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "scope": "./"
+}

@@ -1,0 +1,72 @@
+import { seatStats, teamOf, type GameState, type LadderId, type Rules } from '@chalkline/rules';
+
+/** One finished match, as sent to the launcher. Schema documented in docs/launcher-sync.md. */
+export interface MatchResult {
+  schema: 1;
+  matchId: string;
+  game: string;
+  ranked: boolean;
+  ladder: LadderId | null;
+  tableName: string;
+  rules: Rules;
+  startedAt: string;
+  endedAt: string;
+  endReason: string;
+  rounds: number;
+  seed: number;
+  seats: SeatResult[];
+  /** The launcher's cup match this game was played for. */
+  cupMatch: string | null;
+}
+
+export interface SeatResult {
+  seat: number;
+  /** Partners share a team, a place and a rank change. */
+  team: 0 | 1;
+  /** Launcher player id, or null for a bot seat. */
+  playerId: string | null;
+  displayName: string;
+  bot: boolean;
+  botLevel: number | null;
+  /** 1 = winner. Equal results share a place. */
+  place: number;
+  /** Final score. Named finalCash because that is the launcher's shared score field. */
+  finalCash: number;
+  /** Always 0: there is no turn timer. Kept for the launcher's shared schema. */
+  timedOutTurns: number;
+  /** The player left or dropped and a bot finished the game for them. */
+  leftEarly: boolean;
+  /** Extra per-seat stats. The launcher stores every numeric key; its manifest decides which it shows. */
+  stats: Record<string, number>;
+}
+
+/** absent: a cup player who never turned up. A bot played for them, so the match isn't on their record. */
+export interface SeatMeta { left: boolean; absent?: boolean }
+
+export function buildResult(opts: { matchId: string; game: string; tableName: string; state: GameState; seats: SeatMeta[]; cupMatch?: string | null }): MatchResult {
+  const { state: s } = opts;
+  if (s.phase.k !== 'over' || !s.final) throw new Error('Game is not over');
+  return {
+    schema: 1,
+    matchId: opts.matchId,
+    game: opts.game,
+    ranked: s.ladder !== null,
+    ladder: s.ladder,
+    tableName: opts.tableName,
+    rules: s.rules,
+    startedAt: new Date(s.startedAt).toISOString(),
+    endedAt: new Date(s.endedAt ?? Date.now()).toISOString(),
+    endReason: s.phase.reason,
+    rounds: s.round,
+    seed: s.seed,
+    seats: s.final.map(f => {
+      const p = s.players[f.seat], m = opts.seats[f.seat], bot = p.bot || !!m?.absent;
+      return {
+        seat: f.seat, team: teamOf(f.seat), playerId: bot ? null : p.id, displayName: p.name, bot,
+        botLevel: bot ? p.level : null, place: f.place, finalCash: f.total, timedOutTurns: 0, leftEarly: m?.left ?? false,
+        stats: { ...seatStats(s, f.seat), finalScore: f.total, won: f.place === 1 ? 1 : 0 },
+      };
+    }).sort((a, b) => a.seat - b.seat),
+    cupMatch: opts.cupMatch ?? null,
+  };
+}

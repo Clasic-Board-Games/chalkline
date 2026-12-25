@@ -1,0 +1,25 @@
+{
+  "name": "chalkline",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Chalkline: an online shed-your-hand card game for family play, with ranked ladders, house rules and four bot levels",
+  "workspaces": [
+    "packages/rules",
+    "packages/server",
+    "packages/launcher-mock",
+    "packages/client"
+  ],
+  "scripts": {
+    "build": "npm run build -w @chalkline/rules && npm run build -w @chalkline/server && npm run build -w @chalkline/launcher-mock && npm run build -w @chalkline/client",
+    "test": "npm test -w @chalkline/rules && npm test -w @chalkline/server",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "dev": "npm run build -w @chalkline/rules && concurrently -n launcher,server,client -c blue,green,magenta \"npm run dev -w @chalkline/launcher-mock\" \"npm run dev -w @chalkline/server\" \"npm run dev -w @chalkline/client\""
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0",
+    "typescript": "^5.7.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

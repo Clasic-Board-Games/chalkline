@@ -116,7 +116,9 @@ export class TableRoom extends Room {
 
   onJoin(client: Client, options: { spectate?: boolean }, player: Player) {
     const existing = this.people().find(s => s.id === player.id);
-    if (existing && (!existing.left || this.status !== 'over')) {
+    // Watching on a second screen (a laptop, say) must not take the seat from the phone that is playing.
+    const watching = !!options?.spectate && !!existing?.connected;
+    if (existing && !watching && (!existing.left || this.status !== 'over')) {
       // Same person rejoining (new tab, or after a drop): take the seat back from autopilot.
       existing.sessionId = client.sessionId;
       existing.connected = true;

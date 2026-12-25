@@ -109,3 +109,5 @@ table.res td small { color: var(--mute); }
 #login h1 { font: 400 72px/1 var(--script); color: #ffe9dd; text-shadow: 0 0 4px #ff7a5e, 0 0 24px #ff3d2e; }
 .loginmark { align-self: center; }
 
+/* In the launcher on a phone, its own buttons sit in the top right corner: the tabs get a row of their own. */
+@media (max-width: 760px) { .in-launcher header { height: auto; flex-wrap: wrap; gap: 0 18px; padding: 12px 12px 6px; } .in-launcher header nav { flex: 1 0 100%; margin-top: 8px; } .in-launcher header a { padding: 8px 9px; } .in-launcher main { padding-bottom: 64px; } }

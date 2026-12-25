@@ -137,6 +137,16 @@ describe('table room', () => {
     await Promise.all([a.room.leave(), b.room.leave()]);
   });
 
+  it('lets a player watch on a second screen without losing the seat on their phone', async () => {
+    const a = await sit('Ana', c => c.create('table', { settings: { name: 'Two screens' } })), big = await sit('Ana', c => c.joinById(a.room.roomId, { spectate: true }));
+    await until(() => big.table && a.table);
+    expect([a.table.you, a.table.spectator, big.table.you, big.table.spectator]).toEqual([0, false, null, true]);
+    await big.room.leave();
+    await until(() => a.table.spectators === 0);
+    expect(a.table.seats[0].connected).toBe(true);
+    await a.room.leave();
+  });
+
   it('passes the shooter\'s aim to the other screens, and nobody else can move the cue', async () => {
     const a = await sit('Ana', c => c.create('table', { settings: { name: 'Aim' } }));
     const all = [a, await sit('Ben', c => c.joinById(a.room.roomId)), await sit('Cy', c => c.joinById(a.room.roomId)), await sit('Dee', c => c.joinById(a.room.roomId))];

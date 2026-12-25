@@ -316,7 +316,8 @@ export function initTable() {
     game: 'chalkline', strip: true, foldOnPhone: true, toast,
     seat: voiceSeat,
     join: async () => { const k = voiceSeat(); if (k) await voice.join(k, { mic: false, cam: true }); },
-    corner: 'tr', offset: { x: 8, y: 5 },
+    corner: 'tr', landCorner: 'bl', // On a phone, clear of the launcher's own buttons.
+    offset: { x: 8, y: 5, px: 4, py: 64, lx: 52, ly: 0 },
   });
   bridge.onChange(render);
   voice.onChange(() => dock?.render());

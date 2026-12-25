@@ -49,6 +49,7 @@ async function signIn(): Promise<Me> {
 }
 
 async function boot() {
+  document.body.classList.toggle('in-launcher', bridge.inLauncher);
   app.me = await signIn();
   try { app.settings = await loadSettings(); } catch { app.offline = true; }
   av.useAccount(app.settings.shared);

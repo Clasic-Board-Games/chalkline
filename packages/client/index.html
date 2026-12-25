@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2b1419">
+<title>Chalkline</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&amp;family=Barlow:wght@400;500;600;700&amp;family=Yellowtail&display=swap" rel="stylesheet">
+</head>
+<body>
+<header>
+  <div class="logo">Chalkline</div>
+  <nav>
+    <a href="#play" data-v="play">Play</a>
+    <a href="#lobby" data-v="lobby">Lobby</a>
+    <a href="#setup" data-v="setup">Create table</a>
+    <a href="#ranks" data-v="ranks">Rankings</a>
+    <a href="#player" data-v="player">Profile</a>
+  </nav>
+</header>
+
+<section id="play" class="view">
+  <div id="game">
+    <div id="screen"><canvas id="flat" hidden></canvas><div id="hud"></div></div>
+    <aside id="remote">
+      <div id="bar"><button data-a="leave" aria-label="Leave the table"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button data-a="talk" id="talkBtn">Chat</button></div>
+      <div id="pad"></div>
+    </aside>
+    <div id="talk"><div class="talkhead"><h3>Chat</h3><button data-a="sound" id="soundBtn">Sound on</button><button data-a="talk">Close</button></div>
+      <div class="feed" id="gchat" aria-live="polite"></div>
+      <form class="say" id="gsay"><input id="gmsg" maxlength="300" placeholder="Message the table" aria-label="Message the table"><button class="pri">Send</button></form></div>
+    <div id="waiting" hidden><div class="wbox"><h2 id="wTitle"></h2><div id="wTeams"></div><div id="wInvited"></div>
+      <p id="wNote"></p><div class="row" id="wHost"></div><div class="row"><span id="wInvite"></span><button data-a="leave">Leave the table</button></div>
+      <details><summary>Rules</summary><ul id="wRules"></ul></details></div></div>
+    <div id="empty"><div><h2>No game running</h2><p class="note">Find a match, set up a table, or watch a game from the lobby.</p><div class="row"><a class="btn pri" href="#lobby">Go to the lobby</a><a class="btn" href="#setup">Create a table</a></div></div></div>
+    <div id="backing" hidden><p>Getting you back to the table</p></div>
+  </div>
+</section>
+
+<section id="lobby" class="view"><div class="band">
+  <div class="hero"><h1>Chalkline</h1><p>Two against two eight-ball. Put the table on the TV and shoot from your phone.</p></div>
+  <p class="note" id="lobbyState">Connecting…</p>
+  <div class="card ranked">
+    <div class="rkhead"><h3>Quick match</h3><a href="#ranks" class="note">Rankings</a></div>
+    <div class="rkchips" id="rkChips" aria-label="Your ratings"></div>
+    <div class="rkrow">
+      <label class="field"><span>Computers fill empty seats at</span><select id="qmDiff"></select></label>
+      <button class="pri big" id="quick">Find a match</button>
+    </div>
+    <p class="note" style="margin:0">Joins an open ranked table on that ladder, or opens one. Ranked games use the official rules. Ratings move only when two or more people play; computers never count. Want your own rules? <a href="#setup">Create a table</a>.</p>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>Open tables</h3><div class="tables" id="openTables"></div></div>
+    <div class="card"><h3>Games in progress</h3><div class="tables" id="liveTables"></div><p class="note" style="margin:0">You see the same table as the TV.</p></div>
+    <div class="card">
+      <h3>Lobby chat</h3>
+      <div class="feed" id="lchat" aria-live="polite"></div>
+      <form class="say" id="lsay"><input id="lmsg" maxlength="300" placeholder="Say hi to the lobby" aria-label="Message the lobby"><button class="pri">Send</button></form>
+      <p class="note" id="online" style="margin:0"></p>
+    </div>
+    <div class="card">
+      <h3>Lobby voice</h3>
+      <div class="vc" id="vc"></div>
+      <div class="row"><button id="vjoin">Join voice</button><button id="lptt" hidden>Hold to talk</button></div>
+      <p class="note" id="vnote">Lobby voice is push-to-talk.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="setup" class="view"><div class="band">
+  <h2>Create a table</h2>
+  <p class="note">You're the host. Pick the rules and how good the computers are. Official rules can be ranked; house rules always play casual.</p>
+  <div class="modes" id="modeCards" role="radiogroup" aria-label="Rule set"></div>
+  <div class="setup">
+    <div class="card cols" id="form"></div>
+    <div class="card sum"><h3>Rules summary</h3><div id="sumStatus" class="status"></div><ul id="sumList"></ul>
+      <button class="pri big" id="create">Create table</button>
+      <form class="say" id="saveForm"><input id="presetName" maxlength="24" placeholder="Name these rules" aria-label="Preset name"><button>Save</button></form>
+      <div class="row" id="saved"></div>
+      <p class="note" style="margin:0">Saved rules live on your launcher account.</p></div>
+  </div>
+</div></section>
+
+<section id="player" class="view"><div class="band">
+  <h2>Your profile</h2>
+  <p class="note">Your name and sign-in come from your game launcher. Mic and volume settings are shared with your other launcher games.</p>
+  <div class="grid2">
+    <div class="card"><h3>Identity</h3>
+      <div class="row" style="gap:16px"><span id="pAv" class="bigav"></span><div><b id="pName" style="font-size:20px"></b><div class="note">From your launcher account</div></div></div>
+      <div class="stats" id="pStats"></div>
+      <p class="note" style="margin:0" id="saveState">Saved to your launcher account.</p>
+    </div>
+    <div class="card"><h3>Audio and video</h3>
+      <div id="avSum"></div>
+      <button id="avOpen">Audio &amp; video settings</button>
+      <p class="note" style="margin:0">Your microphone, speakers, camera, volumes and push-to-talk are set once in the launcher and used by every game. Changes apply right away, even mid-game.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="ranks" class="view"><div class="band">
+  <h2>Rankings</h2>
+  <div class="seg" id="ladTabs" style="margin-top:16px"></div>
+  <div class="grid2">
+    <div class="card" id="profile"></div>
+    <div class="card"><h3>Leaderboard</h3><div class="scroll"><table id="lb"></table></div><p class="note" id="lbNote"></p></div>
+  </div>
+  <div class="card" style="margin-top:20px"><h3>Recent games</h3><div class="scroll"><table id="recent"></table></div></div>
+</div></section>
+
+<div class="modal" id="M" hidden></div>
+<div id="toast" hidden></div>
+<div id="login" hidden><div class="box"><img src="./favicon.svg" alt="" width="180" height="180" class="loginmark"><h1>Chalkline</h1><p id="loginMsg">Open the game from your game launcher to sign in.</p>
+  <form id="devLogin" class="say" hidden><input id="devName" maxlength="24" placeholder="Your name (dev sign-in)" aria-label="Your name"><button class="pri">Play</button></form></div></div>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
